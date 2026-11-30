@@ -84,7 +84,7 @@ export function Navbar1() {
     href: string;
     activeFor?: string[];
   }[] => {
-    const landingUrl = process.env.NEXT_PUBLIC_LANDING_PAGE_URL || "/#";
+    const landingUrl = "/home";
 
     if (!isLoggedIn || !user)
       return [
@@ -108,7 +108,7 @@ export function Navbar1() {
       <div className="max-w-[1450px] mx-auto w-[90%] flex items-center justify-between py-2 md:py-3">
         {/* Logo */}
         <div className="flex items-center">
-          <Link href={process.env.NEXT_PUBLIC_LANDING_PAGE_URL || "/#"}>
+          <Link href={"/home"}>
             <Image
               src="/assets/logo-1.png"
               alt="Windor Logo"

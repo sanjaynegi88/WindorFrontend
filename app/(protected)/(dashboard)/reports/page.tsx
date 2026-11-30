@@ -190,9 +190,6 @@ export default function ReportsPage() {
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
   const [purchasedProperties, setPurchasedProperties] = useState<any[]>([]);
   const [purchasedProjects, setPurchasedProjects] = useState<any[]>([]);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -210,48 +207,34 @@ export default function ReportsPage() {
     { key: "owner_project", label: "Owner Project" },
   ];
 
-  const fetchPurchases = async (pageNum: number, append: boolean = false) => {
+  const fetchPurchases = async () => {
     try {
-      if (pageNum === 1 && !append) setLoading(true);
-      else if (append) setLoadingMore(true);
+      setLoading(true);
 
       const response = await getPurchasedReports(
-        pageNum,
-        15,
+        undefined,
+        undefined,
         debouncedSearchQuery,
       );
+
+      console.log(response);
 
       const properties = response?.data?.purchasedProperties || [];
       const projects = response?.data?.purchasedProjects || [];
 
-      if (append) {
-        setPurchasedProperties((prev) => [...prev, ...properties]);
-        setPurchasedProjects((prev) => [...prev, ...projects]);
-      } else {
-        setPurchasedProperties(properties);
-        setPurchasedProjects(projects);
-      }
-
-      setHasMore(response?.data?.pagination?.hasNextPage || false);
+      setPurchasedProperties(properties);
+      setPurchasedProjects(projects);
     } catch (error) {
       console.error("Failed to fetch purchased reports:", error);
       toast.error("Failed to load purchased reports");
     } finally {
       setLoading(false);
-      setLoadingMore(false);
     }
   };
 
   useEffect(() => {
-    setPage(1);
-    fetchPurchases(1, false);
+    fetchPurchases();
   }, [debouncedSearchQuery]);
-
-  const handleLoadMore = () => {
-    const nextPage = page + 1;
-    setPage(nextPage);
-    fetchPurchases(nextPage, true);
-  };
 
   const allItems = useMemo(() => {
     const parseIsFree = (val: any): boolean => {
@@ -511,7 +494,7 @@ export default function ReportsPage() {
         </div>
 
         {/* List content */}
-        {loading && page === 1 ? (
+        {loading ? (
           <div className="space-y-4">
             {[1, 2, 3, 4].map((i) => (
               <Skeleton key={i} className="h-24 md:h-28 rounded-[14px]" />
@@ -527,20 +510,6 @@ export default function ReportsPage() {
                 downloadingId={downloadingId}
               />
             ))}
-
-            {hasMore && (
-              <div className="flex justify-center pt-4">
-                <Button
-                  variant="outline"
-                  onClick={handleLoadMore}
-                  disabled={loadingMore}
-                  className="h-11 px-6 rounded-xl border-2 border-[#1CA7A6] text-[#1CA7A6] hover:bg-[#e6f7f5] font-black uppercase tracking-widest text-sm gap-2"
-                >
-                  {loadingMore && <Loader2 className="size-4 animate-spin" />}
-                  Load More
-                </Button>
-              </div>
-            )}
           </div>
         ) : (
           <div className="text-center py-20 bg-gray-50 rounded-4xl border border-dashed border-[#E8EDF2]">

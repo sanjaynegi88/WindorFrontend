@@ -79,13 +79,19 @@ export async function fetchApi<T = any>({
   const isFormData = data instanceof FormData;
 
   // Blob responses (e.g. PDF) can take much longer — default 2 min; others 30s
-  const timeoutMs = timeout ?? (responseType === "blob" ? 120_000 : 30_000);
+  // If timeout === 0, disable timeout abort timer
+  const isTimeoutDisabled = timeout === 0;
+  const timeoutMs = isTimeoutDisabled
+    ? 0
+    : (timeout ?? (responseType === "blob" ? 120_000 : 30_000));
 
   // Helper function to make the actual request
   async function makeRequest() {
     const fetchStartTime = Date.now();
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = !isTimeoutDisabled
+      ? setTimeout(() => controller.abort(), timeoutMs)
+      : null;
     try {
       const res = await fetch(_url, {
         method,
@@ -99,12 +105,12 @@ export async function fetchApi<T = any>({
           }),
         ...(tags && { next: { tags } }),
         cache: "no-store",
-        signal: controller.signal,
+        ...(!isTimeoutDisabled && { signal: controller.signal }),
       });
       const fetchEndTime = Date.now();
       return res;
     } finally {
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
     }
   }
 
@@ -2442,7 +2448,7 @@ export async function getCities(
   if (query) {
     url += `?${query}`;
   }
-
+  console.log(url);
   const response = await fetchApi({
     url,
     method: "GET",
@@ -3030,6 +3036,7 @@ export async function confirmPayment(sessionId: string) {
     url: "/api/stripe/confirm-payment",
     method: "POST",
     data: { sessionId },
+    timeout: 0,
   });
   if (response.type === "error") {
     return {
@@ -3998,17 +4005,22 @@ export async function deleteProject(projectId: string): Promise<ActionResult> {
 }
 
 export async function getPurchasedReports(
-  page: number = 1,
-  limit: number = 9,
+  page?: number,
+  limit?: number,
   search?: string,
 ) {
   const params = new URLSearchParams();
-  params.append("page", String(page));
-  params.append("limit", String(limit));
+  if (page !== undefined) {
+    params.append("page", String(page));
+  }
+  if (limit !== undefined) {
+    params.append("limit", String(limit));
+  }
   if (search) {
     params.append("search", search);
   }
-  const url = `/api/properties/user/purchases?${params.toString()}`;
+  const queryString = params.toString();
+  const url = `/api/properties/user/purchases${queryString ? `?${queryString}` : ""}`;
   const response = await fetchApi({
     url,
     method: "GET",
@@ -4227,18 +4239,19 @@ export async function getAddedPropertiesListing(params?: {
   search?: string;
   status?: string;
 }): Promise<ActionResult> {
-  const page = params?.page || 1;
-  const limit = params?.limit || 100;
+  const page = params?.page;
+  const limit = params?.limit;
   const search = params?.search || "";
   const status = params?.status || "";
-  const query = new URLSearchParams({
-    page: String(page),
-    limit: String(limit),
-    ...(search && { search }),
-    ...(status && { status }),
-  }).toString();
+  const queryParams: Record<string, string> = {};
+  if (page !== undefined && page !== null) queryParams.page = String(page);
+  if (limit !== undefined && limit !== null) queryParams.limit = String(limit);
+  if (search) queryParams.search = search;
+  if (status && status !== "ALL") queryParams.status = status;
+
+  const query = new URLSearchParams(queryParams).toString();
   const response = await fetchApi({
-    url: `/api/properties/approvals/listing?${query}`,
+    url: `/api/properties/approvals/listing${query ? `?${query}` : ""}`,
     method: "GET",
   });
 
@@ -4251,7 +4264,15 @@ export async function getAddedPropertiesListing(params?: {
       ),
     };
   }
-  return { success: true, data: response.data?.data || response.data };
+  return {
+    success: true,
+    data: response.data?.data || response.data,
+    ...(response.data?.pagination && { pagination: response.data.pagination }),
+    ...(response.data?.total !== undefined && { total: response.data.total }),
+    ...(response.data?.totalPages !== undefined && {
+      totalPages: response.data.totalPages,
+    }),
+  } as ActionResult;
 }
 
 export async function updatePropertyApproval(
@@ -4472,11 +4493,21 @@ export async function savePaymentMethod(
   return { success: true, data: response.data };
 }
 
+const SERVICE_SUB_PAGES = ["verification", "reporting", "documentation"];
+
 export async function getCmsPageContent(
   pageSlug: string,
+  parent?: string,
 ): Promise<ActionResult> {
+  const parentParam =
+    parent || (SERVICE_SUB_PAGES.includes(pageSlug) ? "services" : undefined);
+
+  const url = parentParam
+    ? `/api/cms/content?page=${encodeURIComponent(pageSlug)}&parent=${encodeURIComponent(parentParam)}&role_limit=1000`
+    : `/api/cms/content?page=${encodeURIComponent(pageSlug)}&role_limit=1000`;
+
   const response = await fetchApi({
-    url: `/api/cms/content?page=${encodeURIComponent(pageSlug)}`,
+    url,
     method: "GET",
     isAuth: false,
   });
@@ -4492,15 +4523,25 @@ export async function getCmsPageContent(
 export async function saveCmsSection(payload: {
   page_slug: string;
   section_key: string;
+  parent?: string;
   type?: string;
   title?: string | null;
   description?: string | null;
   items?: any[];
 }): Promise<ActionResult> {
+  const parentParam =
+    payload.parent ||
+    (SERVICE_SUB_PAGES.includes(payload.page_slug) ? "services" : undefined);
+
+  const bodyData: Record<string, any> = { ...payload };
+  if (parentParam) {
+    bodyData.parent = parentParam;
+  }
+
   const response = await fetchApi({
     url: "/api/cms/admin/section",
     method: "PUT",
-    data: payload,
+    data: bodyData,
     isAuth: true,
   });
   if (response.type === "error") {
@@ -4514,12 +4555,35 @@ export async function saveCmsSection(payload: {
 
 export async function saveCmsPage(payload: {
   page_slug: string;
+  parent?: string;
   sections: Record<string, any>;
 }): Promise<ActionResult> {
+  const parentParam =
+    payload.parent ||
+    (SERVICE_SUB_PAGES.includes(payload.page_slug) ? "services" : undefined);
+
+  const cleanedSections: Record<string, any> = {};
+  for (const [key, val] of Object.entries(payload.sections || {})) {
+    if (val && typeof val === "object" && !Array.isArray(val)) {
+      const { pagination, ...rest } = val;
+      cleanedSections[key] = rest;
+    } else {
+      cleanedSections[key] = val;
+    }
+  }
+
+  const bodyData: Record<string, any> = {
+    page_slug: payload.page_slug,
+    sections: cleanedSections,
+  };
+  if (parentParam) {
+    bodyData.parent = parentParam;
+  }
+
   const response = await fetchApi({
     url: "/api/cms/admin/page",
     method: "PUT",
-    data: payload,
+    data: bodyData,
     isAuth: true,
   });
   if (response.type === "error") {

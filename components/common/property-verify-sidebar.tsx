@@ -255,6 +255,7 @@ export function PropertyVerifySidebar({
     if (showLoading) setLoading(true);
     try {
       const res = await getPropertyDetail(propertyId);
+      console.log(res);
       if (res && res.success === false) {
         toast.error(res.message || "Failed to load property details");
         return;
@@ -616,6 +617,7 @@ export function PropertyVerifySidebar({
 
                       {projectsWithComponent.map((project: any) => {
                         const comp = project.components;
+                        console.log("ASDASD", comp);
                         const hasAddedProject =
                           project?.createdBy?.email === currentUserEmail;
 

@@ -962,14 +962,14 @@ export function CategorySelection({
               <>
                 <Button
                   onClick={() => handleSubmit("save")}
-                  disabled={submitting}
+                  disabled={submitting || loading}
                   className="md:flex-1 h-12 text-base cursor-pointer bg-[#1CA7A6] hover:bg-[#199695] text-white font-bold rounded-[10px] text-[18px] md:text-[24px] shadow-none font-asap disabled:opacity-60"
                 >
                   {submitting ? "Saving..." : "Save"}
                 </Button>
                 <Button
                   onClick={() => handleSubmit("save-next")}
-                  disabled={submitting}
+                  disabled={submitting || loading}
                   className="md:flex-1 h-12 text-base cursor-pointer border border-[#1CA7A6] bg-white text-[#1CA7A6] hover:bg-[#1CA7A6]/5 font-bold rounded-[10px] text-[18px] md:text-[24px] shadow-none font-asap disabled:opacity-60"
                 >
                   {submitting ? "Saving..." : "Save & Next"}
@@ -978,7 +978,7 @@ export function CategorySelection({
             ) : (
               <Button
                 onClick={() => handleSubmit("next")}
-                disabled={submitting}
+                disabled={submitting || loading}
                 className="md:flex-1 h-12 text-base cursor-pointer bg-[#1CA7A6] hover:bg-[#199695] text-white font-bold rounded-[10px] text-[18px] md:text-[24px] shadow-none font-asap disabled:opacity-60"
               >
                 {submitting ? "Saving..." : "Next"}
@@ -989,7 +989,7 @@ export function CategorySelection({
         {!isEditMode && (
           <Button
             onClick={() => handleSubmit("save")}
-            disabled={submitting}
+            disabled={submitting || loading}
             className="w-full h-[52px] md:h-[77px] bg-[#1CA7A6] hover:bg-[#199695] text-white font-bold rounded-[10px] text-[20px] md:text-[30px] shadow-none font-asap disabled:opacity-60"
           >
             {submitting ? "Creating..." : "Create A Project"}

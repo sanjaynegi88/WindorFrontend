@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from "react";
 import {
   History,
   Search,
@@ -21,18 +21,18 @@ import {
   Briefcase,
   AlertTriangle,
   FileCheck2,
-  Info
-} from 'lucide-react';
-import { formatDistanceToNow, format } from 'date-fns';
-import { cn, toPascalCase } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { getAuditReports } from '@/lib/actions';
-import { motion, AnimatePresence } from 'framer-motion';
+  Info,
+} from "lucide-react";
+import { formatDistanceToNow, format } from "date-fns";
+import { cn, toPascalCase } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getAuditReports } from "@/lib/actions";
+import { motion, AnimatePresence } from "framer-motion";
 
 // Types from the API response
 export interface AuditReportUser {
@@ -103,21 +103,21 @@ export interface AuditReportEntry {
 interface PaginationInfo {
   total: number;
   limit: number;
-  offset: number;
-  hasMore: boolean;
   page: number;
-  totalPages: number;
 }
 
 export default function AuditReportsList() {
   const [reports, setReports] = useState<AuditReportEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedType, setSelectedType] = useState<'ALL' | 'FULL' | 'SINGLE' | 'ORPHANED'>('ALL');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedType, setSelectedType] = useState<
+    "ALL" | "FULL" | "SINGLE" | "ORPHANED"
+  >("ALL");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<PaginationInfo | null>(null);
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  //console.log("pagination", pagination);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
   // Handle search debounce
   useEffect(() => {
@@ -137,14 +137,20 @@ export default function AuditReportsList() {
       setLoading(true);
       try {
         const response = await getAuditReports(page, 15, debouncedSearch);
+        //   console.log(response);
         if (page === 1) {
           setReports(response.data || []);
         } else {
-          setReports(prev => [...prev, ...(response.data || [])]);
+          setReports((prev) => [...prev, ...(response.data || [])]);
         }
-        setPagination(response.pagination);
+
+        setPagination({
+          total: response?.total || 0,
+          limit: response?.limit || 15,
+          page: response?.page || page,
+        });
       } catch (error) {
-        console.error('Error fetching audit reports:', error);
+        console.error("Error fetching audit reports:", error);
       } finally {
         setLoading(false);
       }
@@ -155,34 +161,36 @@ export default function AuditReportsList() {
   const getReportMeta = (report: AuditReportEntry) => {
     if (!report.property_details) {
       return {
-        label: 'Deleted Report',
-        description: 'Property was deleted',
-        color: 'text-rose-500 bg-rose-500/10 border-rose-500/20',
-        icon: Trash2
+        label: "Deleted Report",
+        description: "Property was deleted",
+        color: "text-rose-500 bg-rose-500/10 border-rose-500/20",
+        icon: Trash2,
       };
     }
     if (report.project_id) {
       return {
-        label: 'Single Project Report',
-        description: `Downloaded ${report.project?.project_type || 'Project'} Report`,
-        color: 'text-secondary-new bg-secondary-new/10 border-secondary-new/20',
-        icon: Briefcase
+        label: "Single Project Report",
+        description: `Downloaded ${report.project?.project_type || "Project"} Report`,
+        color: "text-secondary-new bg-secondary-new/10 border-secondary-new/20",
+        icon: Briefcase,
       };
     }
     return {
-      label: 'Full Property Report',
-      description: 'Downloaded entire property details',
-      color: 'text-primary bg-primary/10 border-primary/20',
-      icon: Home
+      label: "Full Property Report",
+      description: "Downloaded entire property details",
+      color: "text-primary bg-primary/10 border-primary/20",
+      icon: Home,
     };
   };
 
   const filteredReports = useMemo(() => {
-    return reports.filter(report => {
-      if (selectedType === 'ALL') return true;
-      if (selectedType === 'ORPHANED') return !report.property_details;
-      if (selectedType === 'SINGLE') return report.property_details && report.project_id;
-      if (selectedType === 'FULL') return report.property_details && !report.project_id;
+    return reports.filter((report) => {
+      if (selectedType === "ALL") return true;
+      if (selectedType === "ORPHANED") return !report.property_details;
+      if (selectedType === "SINGLE")
+        return report.property_details && report.project_id;
+      if (selectedType === "FULL")
+        return report.property_details && !report.project_id;
       return true;
     });
   }, [reports, selectedType]);
@@ -190,8 +198,11 @@ export default function AuditReportsList() {
   // Group reports by date
   const groupedReports = useMemo(() => {
     const groups: { [key: string]: AuditReportEntry[] } = {};
-    filteredReports.forEach(report => {
-      const date = format(new Date(report.date_generated || report.created_at), 'MMMM yyyy');
+    filteredReports.forEach((report) => {
+      const date = format(
+        new Date(report.date_generated || report.created_at),
+        "MMMM yyyy",
+      );
       if (!groups[date]) groups[date] = [];
       groups[date].push(report);
     });
@@ -199,20 +210,20 @@ export default function AuditReportsList() {
   }, [filteredReports]);
 
   const getDisplayName = (user?: AuditReportUser) => {
-    if (!user) return 'System User';
+    if (!user) return "System User";
     if (user.first_name && user.last_name) {
       return `${user.first_name} ${user.last_name}`;
     }
-    return user.email || 'System User';
+    return user.email || "System User";
   };
 
   if (loading && page === 1) {
     return (
       <div className="space-y-8 max-w-5xl mx-auto">
-        {[1, 2].map(i => (
+        {[1, 2].map((i) => (
           <div key={i} className="space-y-4">
             <Skeleton className="h-6 w-32" />
-            {[1, 2, 3].map(j => (
+            {[1, 2, 3].map((j) => (
               <Skeleton key={j} className="h-20 w-full rounded-xl" />
             ))}
           </div>
@@ -300,17 +311,25 @@ export default function AuditReportsList() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <Card className={cn(
-                      "group border-none shadow-sm hover:shadow-md transition-all duration-300 rounded-2xl overflow-hidden",
-                      isExpanded ? "ring-1 ring-primary/20 bg-primary/5" : "bg-white dark:bg-slate-900"
-                    )}>
+                    <Card
+                      className={cn(
+                        "group border-none shadow-sm hover:shadow-md transition-all duration-300 rounded-2xl overflow-hidden",
+                        isExpanded
+                          ? "ring-1 ring-primary/20 bg-primary/5"
+                          : "bg-white dark:bg-slate-900",
+                      )}
+                    >
                       <CardContent className="p-0">
                         <div
                           className="p-4 sm:p-5 flex gap-4 cursor-pointer"
-                          onClick={() => setExpandedId(isExpanded ? null : report.id)}
+                          onClick={() =>
+                            setExpandedId(isExpanded ? null : report.id)
+                          }
                         >
                           <Avatar className="size-10 sm:size-12 rounded-xl ring-2 ring-white dark:ring-slate-800 shadow-sm">
-                            <AvatarFallback className={cn("rounded-xl font-bold", meta.color)}>
+                            <AvatarFallback
+                              className={cn("rounded-xl font-bold", meta.color)}
+                            >
                               <IconComponent className="size-5" />
                             </AvatarFallback>
                           </Avatar>
@@ -324,12 +343,21 @@ export default function AuditReportsList() {
                                 <span className="text-sm text-slate-500">
                                   by {getDisplayName(report.user)}
                                 </span>
-                                <Badge variant="outline" className="text-[10px] py-0.5 px-2 uppercase text-primary border-primary/30 bg-primary/5">
-                                  {toPascalCase(report.user_type as string) || 'N/A'}
+                                <Badge
+                                  variant="outline"
+                                  className="text-[10px] py-0.5 px-2 uppercase text-primary border-primary/30 bg-primary/5"
+                                >
+                                  {toPascalCase(report.user_type as string) ||
+                                    "N/A"}
                                 </Badge>
                               </div>
                               <span className="text-[11px] font-medium text-slate-400 whitespace-nowrap">
-                                {formatDistanceToNow(new Date(report.date_generated || report.created_at), { addSuffix: true })}
+                                {formatDistanceToNow(
+                                  new Date(
+                                    report.date_generated || report.created_at,
+                                  ),
+                                  { addSuffix: true },
+                                )}
                               </span>
                             </div>
 
@@ -338,13 +366,16 @@ export default function AuditReportsList() {
                                 <span className="flex items-center gap-1">
                                   <MapPin className="size-3.5 inline text-primary" />
                                   {report.property_details.address}
-                                  {report.property_details.city?.name && `, ${report.property_details.city.name}`}
-                                  {report.property_details.state?.name && `, ${report.property_details.state.name}`}
+                                  {report.property_details.city?.name &&
+                                    `, ${report.property_details.city.name}`}
+                                  {report.property_details.state?.name &&
+                                    `, ${report.property_details.state.name}`}
                                 </span>
                               ) : (
                                 <span className="text-rose-500 flex items-center gap-1 font-semibold">
                                   <AlertTriangle className="size-3.5 inline" />
-                                  Property Deleted (ID: {report.property_id.substring(0, 8)}...)
+                                  Property Deleted (ID:{" "}
+                                  {report.property_id.substring(0, 8)}...)
                                 </span>
                               )}
                             </p>
@@ -352,22 +383,34 @@ export default function AuditReportsList() {
                             <div className="mt-3 flex items-center gap-4 text-[11px] text-slate-400 flex-wrap">
                               <div className="flex items-center gap-1">
                                 <Clock className="size-3" />
-                                {format(new Date(report.date_generated || report.created_at), 'MMM d, yyyy h:mm a')}
+                                {format(
+                                  new Date(
+                                    report.date_generated || report.created_at,
+                                  ),
+                                  "MMM d, yyyy h:mm a",
+                                )}
                               </div>
-                              {(report.report_types && report.report_types.length > 0) && (
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="font-semibold text-slate-500">Types:</span>
-                                  {report.report_types.map(t => (
-                                    <Badge key={t} variant="secondary" className="text-[9px] font-bold px-1.5 py-0 rounded h-4 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                                      {t}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              )}
+                              {report.report_types &&
+                                report.report_types.length > 0 && (
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="font-semibold text-slate-500">
+                                      Types:
+                                    </span>
+                                    {report.report_types.map((t) => (
+                                      <Badge
+                                        key={t}
+                                        variant="secondary"
+                                        className="text-[9px] font-bold px-1.5 py-0 rounded h-4 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                      >
+                                        {t}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                )}
                               <div className="flex-1" />
                               <div className="flex items-center gap-1 text-primary hover:underline font-semibold pointer-events-auto">
                                 <Eye className="size-3" />
-                                {isExpanded ? 'Show less' : 'View details'}
+                                {isExpanded ? "Show less" : "View details"}
                               </div>
                             </div>
                           </div>
@@ -377,9 +420,9 @@ export default function AuditReportsList() {
                           {isExpanded && (
                             <motion.div
                               initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: 'auto', opacity: 1 }}
+                              animate={{ height: "auto", opacity: 1 }}
                               exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.3, ease: 'easeInOut' }}
+                              transition={{ duration: 0.3, ease: "easeInOut" }}
                               className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50"
                             >
                               <div className="p-5 space-y-4">
@@ -387,25 +430,45 @@ export default function AuditReportsList() {
                                   {/* User Details */}
                                   <div className="space-y-2">
                                     <h4 className="text-[11px] font-bold uppercase tracking-wider text-secondary-new/70 dark:text-slate-400 flex items-center gap-1">
-                                      <User className="size-3 text-primary" /> User Context
+                                      <User className="size-3 text-primary" />{" "}
+                                      User Context
                                     </h4>
                                     <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
                                       <div className="flex justify-between">
-                                        <span className="text-xs text-muted-foreground">User ID:</span>
-                                        <span className="text-xs font-mono font-medium">{report.user?.id || 'N/A'}</span>
+                                        <span className="text-xs text-muted-foreground">
+                                          User ID:
+                                        </span>
+                                        <span className="text-xs font-mono font-medium">
+                                          {report.user?.id || "N/A"}
+                                        </span>
                                       </div>
                                       <div className="flex justify-between">
-                                        <span className="text-xs text-muted-foreground">Full Name:</span>
-                                        <span className="text-xs font-medium">{getDisplayName(report.user)}</span>
+                                        <span className="text-xs text-muted-foreground">
+                                          Full Name:
+                                        </span>
+                                        <span className="text-xs font-medium">
+                                          {getDisplayName(report.user)}
+                                        </span>
                                       </div>
                                       <div className="flex justify-between">
-                                        <span className="text-xs text-muted-foreground">Email:</span>
-                                        <span className="text-xs">{report.user?.email || 'N/A'}</span>
+                                        <span className="text-xs text-muted-foreground">
+                                          Email:
+                                        </span>
+                                        <span className="text-xs">
+                                          {report.user?.email || "N/A"}
+                                        </span>
                                       </div>
                                       <div className="flex justify-between items-center">
-                                        <span className="text-xs text-muted-foreground">Role:</span>
-                                        <Badge variant="outline" className="text-[10px] py-0.5 px-2 uppercase text-primary border-primary/30 bg-primary/5">
-                                          {toPascalCase(report.user_type as string) || 'N/A'}
+                                        <span className="text-xs text-muted-foreground">
+                                          Role:
+                                        </span>
+                                        <Badge
+                                          variant="outline"
+                                          className="text-[10px] py-0.5 px-2 uppercase text-primary border-primary/30 bg-primary/5"
+                                        >
+                                          {toPascalCase(
+                                            report.user_type as string,
+                                          ) || "N/A"}
                                         </Badge>
                                       </div>
                                     </div>
@@ -414,40 +477,68 @@ export default function AuditReportsList() {
                                   {/* Property Details or Warning */}
                                   <div className="space-y-2">
                                     <h4 className="text-[11px] font-bold uppercase tracking-wider text-secondary-new/70 dark:text-slate-400 flex items-center gap-1">
-                                      <Info className="size-3 text-primary" /> Report Metadata
+                                      <Info className="size-3 text-primary" />{" "}
+                                      Report Metadata
                                     </h4>
                                     <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
                                       <div className="flex justify-between">
-                                        <span className="text-xs text-muted-foreground">Report ID:</span>
-                                        <span className="text-xs font-mono font-medium">{report.id}</span>
+                                        <span className="text-xs text-muted-foreground">
+                                          Report ID:
+                                        </span>
+                                        <span className="text-xs font-mono font-medium">
+                                          {report.id}
+                                        </span>
                                       </div>
                                       <div className="flex justify-between items-start gap-4">
-                                        <span className="text-xs text-muted-foreground">Property:</span>
+                                        <span className="text-xs text-muted-foreground">
+                                          Property:
+                                        </span>
                                         <span className="text-xs font-medium text-right">
                                           {report.property_details ? (
-                                            `${report.property_details.property_name ? report.property_details.property_name + ' - ' : ''}${report.property_details.address}`
+                                            `${report.property_details.property_name ? report.property_details.property_name + " - " : ""}${report.property_details.address}`
                                           ) : (
-                                            <span className="text-rose-500 font-semibold">Deleted</span>
+                                            <span className="text-rose-500 font-semibold">
+                                              Deleted
+                                            </span>
                                           )}
                                         </span>
                                       </div>
                                       {report.project_id && (
                                         <div className="flex justify-between items-start gap-4">
-                                          <span className="text-xs text-muted-foreground">Project:</span>
+                                          <span className="text-xs text-muted-foreground">
+                                            Project:
+                                          </span>
                                           <span className="text-xs font-medium text-right">
-                                            {report.project?.project_name ? `${report.project.project_name} (${report.project.project_type})` : report.project?.project_type || 'N/A'}
+                                            {report.project?.project_name
+                                              ? `${report.project.project_name} (${report.project.project_type})`
+                                              : report.project?.project_type ||
+                                                "N/A"}
                                           </span>
                                         </div>
                                       )}
                                       <div className="flex justify-between">
-                                        <span className="text-xs text-muted-foreground">Date Generated:</span>
-                                        <span className="text-xs">{format(new Date(report.date_generated), 'PPP pp')}</span>
+                                        <span className="text-xs text-muted-foreground">
+                                          Date Generated:
+                                        </span>
+                                        <span className="text-xs">
+                                          {format(
+                                            new Date(report.date_generated),
+                                            "PPP pp",
+                                          )}
+                                        </span>
                                       </div>
                                       {report.payment_status && (
                                         <div className="flex justify-between items-center">
-                                          <span className="text-xs text-muted-foreground">Payment Status:</span>
+                                          <span className="text-xs text-muted-foreground">
+                                            Payment Status:
+                                          </span>
                                           <Badge
-                                            variant={report.payment_status === "SUCCESS" ? "success" : "secondary"}
+                                            variant={
+                                              report.payment_status ===
+                                              "SUCCESS"
+                                                ? "success"
+                                                : "secondary"
+                                            }
                                             className="text-[10px] py-0.5 px-2 uppercase font-semibold"
                                           >
                                             {report.payment_status}
@@ -456,8 +547,12 @@ export default function AuditReportsList() {
                                       )}
                                       {report.payment_amount && (
                                         <div className="flex justify-between">
-                                          <span className="text-xs text-muted-foreground">Payment Amount:</span>
-                                          <span className="text-xs font-bold text-slate-700 dark:text-slate-300">${report.payment_amount}</span>
+                                          <span className="text-xs text-muted-foreground">
+                                            Payment Amount:
+                                          </span>
+                                          <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                            ${report.payment_amount}
+                                          </span>
                                         </div>
                                       )}
                                     </div>
@@ -545,31 +640,41 @@ export default function AuditReportsList() {
             </div>
             <div className="space-y-1">
               <h3 className="text-lg font-bold">No reports found</h3>
-              <p className="text-muted-foreground text-sm">We couldn't find any audit reports matching your search or filters.</p>
+              <p className="text-muted-foreground text-sm">
+                We couldn't find any audit reports matching your search or
+                filters.
+              </p>
             </div>
-            <Button variant="outline" onClick={() => { setSearchQuery(''); setSelectedType('ALL'); }}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedType("ALL");
+              }}
+            >
               Clear All Filters
             </Button>
           </div>
         )}
 
-        {pagination && pagination.hasMore && (
-          <div className="flex justify-center pt-8">
-            <Button
-              variant="outline"
-              className="rounded-xl h-11 px-8 min-w-[200px]"
-              onClick={() => setPage(p => p + 1)}
-              disabled={loading}
-            >
-              {loading ? (
-                <RefreshCw className="size-4 mr-2 animate-spin" />
-              ) : (
-                <ChevronDown className="size-4 mr-2" />
-              )}
-              Load Older Reports
-            </Button>
-          </div>
-        )}
+        {pagination &&
+          pagination.page * pagination.limit < pagination.total && (
+            <div className="flex justify-center pt-8">
+              <Button
+                variant="outline"
+                className="rounded-xl h-11 px-8 min-w-[200px]"
+                onClick={() => setPage((p) => p + 1)}
+                disabled={loading}
+              >
+                {loading ? (
+                  <RefreshCw className="size-4 mr-2 animate-spin" />
+                ) : (
+                  <ChevronDown className="size-4 mr-2" />
+                )}
+                Load Older Reports
+              </Button>
+            </div>
+          )}
       </div>
     </div>
   );

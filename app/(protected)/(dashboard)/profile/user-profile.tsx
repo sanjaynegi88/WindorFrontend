@@ -54,6 +54,7 @@ import {
   RefreshCw,
   FolderKanban,
   FileText,
+  Users,
 } from "lucide-react";
 import { ScreenLoader } from "@/components/common/screen-loader";
 import { useRouter } from "next/navigation";
@@ -380,11 +381,34 @@ export default function UserProfile() {
   const levelFeatures =
     (user as any)?.level_info?.features ||
     (user as any)?.current_subscription?.plan?.level_info?.features ||
+    (user as any)?.current_subscription?.plan?.membershipLevel?.features ||
+    (user as any)?.current_subscription?.plan?.features ||
     (contextUser as any)?.level_info?.features ||
     (contextUser as any)?.user?.level_info?.features ||
     (contextUser as any)?.current_subscription?.plan?.level_info?.features ||
+    (contextUser as any)?.current_subscription?.plan?.membershipLevel
+      ?.features ||
     (contextUser as any)?.user?.current_subscription?.plan?.level_info
+      ?.features ||
+    (contextUser as any)?.user?.current_subscription?.plan?.membershipLevel
       ?.features;
+
+  const rawMaxUsers =
+    (user as any)?.current_subscription?.plan?.maxUsers ??
+    (contextUser as any)?.current_subscription?.plan?.maxUsers ??
+    (contextUser as any)?.user?.current_subscription?.plan?.maxUsers;
+
+  const maxUsers =
+    rawMaxUsers !== null &&
+    rawMaxUsers !== undefined &&
+    rawMaxUsers !== "" &&
+    !isNaN(Number(rawMaxUsers))
+      ? Number(rawMaxUsers)
+      : 0;
+
+  const showUserLimit = Boolean(
+    !isSubAccount && levelFeatures?.show_user_limit === true && maxUsers > 0,
+  );
 
   const isContractorDirectoryAllowed = Boolean(
     levelFeatures?.is_contractor_directory,
@@ -699,14 +723,15 @@ export default function UserProfile() {
 
   useEffect(() => {
     if (
-      !hasActiveMembership ||
-      !(
-        role === "insurance_company" ||
-        role === "contractor" ||
-        role === "realtor" ||
-        role === "manufacturer" ||
-        role === "property_owner"
-      )
+      (!hasActiveMembership ||
+        !(
+          role === "insurance_company" ||
+          role === "contractor" ||
+          role === "realtor" ||
+          role === "manufacturer" ||
+          role === "property_owner"
+        )) &&
+      !showUserLimit
     )
       return;
     setReportUsageLoading(true);
@@ -714,7 +739,7 @@ export default function UserProfile() {
       .then((res) => setReportUsage(res?.data || res))
       .catch(() => {})
       .finally(() => setReportUsageLoading(false));
-  }, [role, hasActiveMembership]);
+  }, [role, hasActiveMembership, showUserLimit]);
 
   const calculateIntegrity = () => {
     if (!user) return 0;
@@ -1837,6 +1862,164 @@ export default function UserProfile() {
                 </CardContent>
               </Card>
             )}
+
+          {showUserLimit && (
+            <Card className="border shadow-lg rounded-2xl overflow-hidden bg-background">
+              <CardHeader className="bg-muted/30 px-5 py-4 border-b flex-row items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="size-7 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                    <Users className="size-3.5" />
+                  </div>
+                  <CardTitle className="text-sm font-bold tracking-tight">
+                    Team Members & Seats
+                  </CardTitle>
+                </div>
+                <Badge
+                  variant="outline"
+                  className="bg-background text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+                >
+                  Team Quota
+                </Badge>
+              </CardHeader>
+              <CardContent className="p-5">
+                <div className="space-y-4">
+                  {reportUsageLoading ? (
+                    <div className="flex items-center justify-center py-8">
+                      <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                  ) : (
+                    (() => {
+                      const usersUsed = reportUsage?.usersUsed ?? 0;
+                      const usersProvided = reportUsage?.usersProvided ?? 0;
+                      const usersRemaining = reportUsage?.usersRemaining ?? 0;
+                      const purchasedUsersProvided =
+                        reportUsage?.purchasedUsersProvided ?? 0;
+                      const purchasedUsersUsed =
+                        reportUsage?.purchasedUsersUsed ?? 0;
+                      const usageRatio =
+                        usersProvided > 0 ? usersUsed / usersProvided : 0;
+                      const usagePercent = Math.min(100, usageRatio * 100);
+
+                      return (
+                        <>
+                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground bg-muted/40 px-3 py-2 rounded-xl border border-border/50">
+                            <Sparkles className="size-3.5 text-primary shrink-0" />
+                            <span>
+                              Seat limit based on your current{" "}
+                              <span className="font-bold text-foreground">
+                                {reportUsage?.plan ||
+                                  user?.current_subscription?.plan?.name ||
+                                  "active"}
+                              </span>{" "}
+                              membership
+                            </span>
+                          </div>
+
+                          <div className="p-4 rounded-2xl bg-muted/30 border border-border/50 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center border border-primary/10 shadow-xs">
+                                <Users className="size-5" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-foreground">
+                                  Active Team Seats
+                                </p>
+                                <p className="text-[11px] text-muted-foreground">
+                                  {usersRemaining} of {usersProvided} seats
+                                  available
+                                </p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-2xl font-black text-primary tracking-tight">
+                                {usersUsed}
+                                <span className="text-xs font-bold text-muted-foreground ml-1">
+                                  / {usersProvided}
+                                </span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all duration-500 ${
+                                  usageRatio >= 1
+                                    ? "bg-destructive"
+                                    : usageRatio >= 0.8
+                                      ? "bg-amber-500"
+                                      : "bg-primary"
+                                }`}
+                                style={{
+                                  width: `${usagePercent}%`,
+                                }}
+                              />
+                            </div>
+                            <div className="flex justify-between items-center text-[10px] text-muted-foreground font-medium">
+                              <span>
+                                {Math.round(usagePercent)}% of capacity used
+                              </span>
+                              <span>{usersRemaining} seats left</span>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5 pt-1">
+                            <div className="bg-muted/30 p-3 rounded-xl border border-border/50">
+                              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                Plan Allowance
+                              </p>
+                              <p className="text-lg font-black text-foreground mt-0.5">
+                                {usersProvided}
+                              </p>
+                              <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">
+                                Included with plan
+                              </p>
+                            </div>
+
+                            <div className="bg-muted/30 p-3 rounded-xl border border-border/50">
+                              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                Purchased
+                              </p>
+                              <p className="text-lg font-black text-foreground mt-0.5">
+                                {purchasedUsersProvided}
+                              </p>
+                              <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">
+                                {purchasedUsersUsed} used · Extra user seats
+                              </p>
+                            </div>
+
+                            <div className="bg-muted/30 p-3 rounded-xl border border-border/50">
+                              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                                Users Used
+                              </p>
+                              <p className="text-lg font-black text-foreground mt-0.5">
+                                {usersUsed}
+                              </p>
+                              <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">
+                                Active sub-accounts
+                              </p>
+                            </div>
+
+                            <div className="bg-primary/5 p-3 rounded-xl border border-primary/20">
+                              <p className="text-[10px] font-bold text-primary uppercase tracking-wider">
+                                Available
+                              </p>
+                              <p className="text-lg font-black text-primary mt-0.5">
+                                {usersRemaining}
+                              </p>
+                              <p className="text-[10px] text-primary/80 leading-tight mt-0.5 font-medium">
+                                Seats balance left
+                              </p>
+                            </div>
+                          </div>
+                        </>
+                      );
+                    })()
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {showMembership && (
             <Card className="border shadow-lg bg-background text-foreground overflow-hidden relative group rounded-3xl">

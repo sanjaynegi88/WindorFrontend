@@ -1,0 +1,140 @@
+{
+  "banner": {
+    "breadcrumbs": [
+      { "label": "HOME", "url": "/" },
+      { "label": "PROPERTIES" }
+    ],
+    "title": "VIEW PROPERTIES",
+    "descriptionLines": [
+      "Where Your Perfect Home Awaits",
+      "Browse spaces tailored to your needs"
+    ],
+    "image": {
+      "src": "/images/Properties-banner.png",
+      "alt": "Insurance inspection",
+      "width": 983,
+      "height": 302
+    }
+  },
+  "search": {
+    "placeholder": "Search Properties",
+    "buttonText": "Search",
+    "icon": {
+      "src": "/images/mynaui_search.png",
+      "width": 32,
+      "height": 32
+    }
+  },
+  "properties": [
+    {
+      "id": 1,
+      "image": "/images/prop-1.png",
+      "title": "8175 Riverdale Dr NW",
+      "locationLines": ["Ramsey Ramsey", "Minnesota 55449"],
+      "sidingData": true,
+      "windowData": false,
+      "roofingData": false,
+      "doorData": false,
+      "link": "#"
+    },
+    {
+      "id": 2,
+      "image": "/images/prop-2.png",
+      "title": "8027 Narcissus Ln N",
+      "locationLines": ["Maple Grove", "Minnesota 55311"],
+      "sidingData": true,
+      "windowData": true,
+      "roofingData": true,
+      "doorData": false,
+      "link": "#"
+    },
+    {
+      "id": 3,
+      "image": "/images/prop-3.png",
+      "title": "13506 309th Ave NW",
+      "locationLines": ["Princeton", "Minnesota 55371"],
+      "sidingData": true,
+      "windowData": false,
+      "roofingData": false,
+      "doorData": false,
+      "link": "#"
+    },
+    {
+      "id": 4,
+      "image": "/images/prop-4.png",
+      "title": "203 Main St",
+      "locationLines": ["Isanti", "Minnesota 55040"],
+      "sidingData": true,
+      "windowData": false,
+      "roofingData": false,
+      "doorData": false,
+      "link": "#"
+    },
+    {
+      "id": 5,
+      "image": "/images/prop-5.png",
+      "title": "3428 168th Ave NE",
+      "locationLines": ["Ham Lake", "Minnesota 55304"],
+      "sidingData": true,
+      "windowData": true,
+      "roofingData": true,
+      "doorData": true,
+      "link": "#"
+    },
+    {
+      "id": 6,
+      "image": "/images/prop-6.png",
+      "title": "11829 Flanders Circle N.",
+      "locationLines": ["Blaine", "Minnesota 55449"],
+      "sidingData": true,
+      "windowData": false,
+      "roofingData": true,
+      "doorData": false,
+      "link": "#"
+    },
+    {
+      "id": 7,
+      "image": "/images/prop-7.png",
+      "title": "362 Sioux Lookout.",
+      "locationLines": ["Lino Lakes", "Minnesota"],
+      "sidingData": true,
+      "windowData": false,
+      "roofingData": false,
+      "doorData": false,
+      "link": "#"
+    },
+    {
+      "id": 8,
+      "image": "/images/prop-8.png",
+      "title": "378 Sioux Lookout",
+      "locationLines": ["Lino Lakes", "Minnesota"],
+      "sidingData": true,
+      "windowData": true,
+      "roofingData": true,
+      "doorData": true,
+      "link": "#"
+    },
+    {
+      "id": 9,
+      "image": "/images/prop-9.png",
+      "title": "6613 Sioux Lane.",
+      "locationLines": ["Blaine", "Minnesota 55449"],
+      "sidingData": true,
+      "windowData": false,
+      "roofingData": false,
+      "doorData": false,
+      "link": "#"
+    },
+    {
+      "id": 10,
+      "image": "/images/prop-9.png",
+      "title": "6613 Sioux Lane.",
+      "locationLines": ["Blaine", "Minnesota 55449"],
+      "sidingData": true,
+      "windowData": false,
+      "roofingData": false,
+      "doorData": false,
+      "link": "#"
+    }
+  ]
+}

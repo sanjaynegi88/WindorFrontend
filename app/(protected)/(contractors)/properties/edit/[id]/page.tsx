@@ -299,7 +299,6 @@ function EditPropertyForm({ params }: { params: Promise<{ id: string }> }) {
           const prop = propRes?.data ?? propRes;
           setProperty(prop);
 
-          // Access control: If contractor visits edit page for address, ensure an alternative city exists for the property's ZIP
           if (!isAdmin) {
             const propZip = prop?.zip;
             const propState = prop?.state_id || prop?.state;

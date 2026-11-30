@@ -1268,8 +1268,15 @@ export function AddressForm({
                 ? "Loading..."
                 : "No property type found"
             }
+            disabled={isNonAdminEdit}
+            triggerClassName={cn(
+              triggerClass,
+              isNonAdminEdit &&
+                "!bg-slate-50/80 !text-slate-700 !border-slate-200 !cursor-not-allowed opacity-90",
+            )}
             isError={hasFieldError("property_type")}
             onValueChange={(val) => {
+              if (isNonAdminEdit) return;
               clearFieldError("property_type");
               if (val === "OTHER") {
                 onChange({
@@ -1313,15 +1320,21 @@ export function AddressForm({
             <Input
               placeholder="Specify Other Property Type"
               required
+              disabled={isNonAdminEdit}
+              readOnly={isNonAdminEdit}
+              tabIndex={isNonAdminEdit ? -1 : undefined}
               className={cn(
                 "h-[46px] md:h-[65px] px-[20px] md:px-[29px] bg-white rounded-[6px] md:rounded-[10px] text-[14px] md:text-[20px] font-medium text-[#1F2A44] placeholder:text-[#708090]/50 font-asap transition-colors",
                 hasFieldError("property_type")
                   ? "!border-red-500 md:!border-red-500 focus-visible:!border-red-500 focus-visible:!ring-red-500/20 bg-red-50/10 text-red-900 border"
                   : "border border-[rgba(112,128,144,0.2333)] md:border-[rgba(28,167,166,0.25)]",
+                isNonAdminEdit &&
+                  "!bg-slate-50/80 !text-slate-700 !border-slate-200 !cursor-not-allowed select-none",
               )}
               value={data.other_property_type || ""}
               aria-invalid={hasFieldError("property_type") ? "true" : undefined}
               onChange={(e) => {
+                if (isNonAdminEdit) return;
                 clearFieldError("property_type");
                 onChange({ ...data, other_property_type: e.target.value });
               }}
@@ -1868,6 +1881,7 @@ export function AddressForm({
               hasFieldError("property_owner")
             }
             onValueChange={(val) => {
+              if (isNonAdminEdit) return;
               clearFieldError("property_owner_id");
               clearFieldError("property_owner");
               onChange({
@@ -1877,7 +1891,12 @@ export function AddressForm({
             }}
             placeholder="Property Owner"
             searchPlaceholder="Search property owner..."
-            triggerClassName={triggerClass}
+            disabled={isNonAdminEdit}
+            triggerClassName={cn(
+              triggerClass,
+              isNonAdminEdit &&
+                "!bg-slate-50/80 !text-slate-700 !border-slate-200 !cursor-not-allowed opacity-90",
+            )}
             keyboardSelectHighlighted
           />
           {(hasFieldError("property_owner_id") ||

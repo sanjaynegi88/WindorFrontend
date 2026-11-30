@@ -12,6 +12,7 @@ import {
   Clock,
   Ban,
   ChevronLeft,
+  ChevronRight,
   MapPin,
   Eye,
   Loader2,
@@ -35,6 +36,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface MockProperty {
   id: string;
@@ -66,6 +75,12 @@ export default function AddedPropertiesPage() {
   const [activeFilter, setActiveFilter] =
     useState<(typeof validStatuses)[number]>(initialFilter);
 
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+
   // States for Modals
   const [selectedProperty, setSelectedProperty] = useState<MockProperty | null>(
     null,
@@ -82,19 +97,46 @@ export default function AddedPropertiesPage() {
 
   const isAdmin = role === "admin";
 
-  const fetchProperties = async () => {
+  const fetchProperties = async (page = currentPage, limit = itemsPerPage) => {
     setIsLoading(true);
     try {
       const res = await getAddedPropertiesListing({
         search: searchQuery,
+        status: activeFilter === "ALL" ? undefined : activeFilter,
+        page,
+        limit,
       });
 
       if (res.success) {
+        const rawRes = res as any;
         const items = Array.isArray(res.data)
           ? res.data
           : Array.isArray(res.data?.data)
             ? res.data.data
             : [];
+
+        // Handle pagination metadata from API if returned, or calculate fallback
+        const paginationMeta =
+          rawRes.pagination ||
+          res.data?.pagination ||
+          rawRes.data?.meta ||
+          null;
+
+        const total =
+          paginationMeta?.total ??
+          paginationMeta?.totalCount ??
+          rawRes.total ??
+          res.data?.total ??
+          (Array.isArray(res.data) ? res.data.length : items.length);
+
+        const computedTotalPages =
+          paginationMeta?.totalPages ??
+          rawRes.totalPages ??
+          res.data?.totalPages ??
+          Math.max(1, Math.ceil(total / limit));
+
+        setTotalRecords(total);
+        setTotalPages(computedTotalPages);
 
         const mapped = items.map((item: any) => {
           const firstName =
@@ -142,14 +184,23 @@ export default function AddedPropertiesPage() {
     }
   };
 
-  // Debounce search input
+  // Debounce search input and reset to page 1
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
-      fetchProperties();
+      if (currentPage === 1) {
+        fetchProperties(1, itemsPerPage);
+      } else {
+        setCurrentPage(1);
+      }
     }, 400);
 
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
+
+  // Refetch when activeFilter or pagination changes
+  useEffect(() => {
+    fetchProperties(currentPage, itemsPerPage);
+  }, [currentPage, itemsPerPage, activeFilter]);
 
   const handleApproveClick = (property: MockProperty) => {
     setConfirmAction({
@@ -261,11 +312,7 @@ export default function AddedPropertiesPage() {
     }
   };
 
-  const filteredProperties = useMemo(() => {
-    return properties.filter((p) => {
-      return activeFilter === "ALL" || p.status === activeFilter;
-    });
-  }, [properties, activeFilter]);
+  const filteredProperties = properties;
 
   return (
     <div className="min-h-screen bg-linear-to-b from-[#F5FFFF] to-[#FFFFFF] pb-20 font-asap">
@@ -321,6 +368,7 @@ export default function AddedPropertiesPage() {
                 key={tab.value}
                 onClick={() => {
                   setActiveFilter(tab.value);
+                  setCurrentPage(1);
 
                   const params = new URLSearchParams(searchParams.toString());
 
@@ -698,6 +746,122 @@ export default function AddedPropertiesPage() {
               </tbody>
             </table>
           </div>
+
+          {/* Pagination Controls */}
+          {!isLoading && filteredProperties.length > 0 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-slate-100 bg-white">
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-[#708090] font-medium whitespace-nowrap">
+                  Rows per page
+                </span>
+                <Select
+                  value={`${itemsPerPage}`}
+                  indicatorPosition="right"
+                  onValueChange={(val) => {
+                    const newLimit = Number(val);
+                    setItemsPerPage(newLimit);
+                    setCurrentPage(1);
+                  }}
+                >
+                  <SelectTrigger size="sm" className="w-[72px] h-8 px-2.5 text-xs font-semibold rounded-lg border-slate-200">
+                    <SelectValue placeholder={`${itemsPerPage}`} />
+                  </SelectTrigger>
+                  <SelectContent side="top" className="min-w-[72px]">
+                    {[10, 20, 50, 100].map((size) => (
+                      <SelectItem key={size} value={`${size}`} className="text-xs">
+                        {size}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <span className="text-xs text-[#708090] font-medium hidden sm:inline">
+                  Showing {(currentPage - 1) * itemsPerPage + 1} -{" "}
+                  {Math.min(currentPage * itemsPerPage, totalRecords || properties.length)}{" "}
+                  of {totalRecords || properties.length}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs text-[#708090] font-medium sm:hidden mr-2">
+                  {(currentPage - 1) * itemsPerPage + 1}-
+                  {Math.min(currentPage * itemsPerPage, totalRecords || properties.length)} of{" "}
+                  {totalRecords || properties.length}
+                </span>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                  disabled={currentPage <= 1 || isLoading}
+                  className="h-8 px-2.5 rounded-lg border-slate-200 text-xs font-medium text-[#1F2A44] hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <ChevronLeft className="size-4" />
+                  <span className="hidden sm:inline ml-1">Previous</span>
+                </Button>
+
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter((p) => {
+                      return (
+                        p === 1 ||
+                        p === totalPages ||
+                        Math.abs(p - currentPage) <= 1
+                      );
+                    })
+                    .reduce<(number | string)[]>((acc, p, idx, arr) => {
+                      if (idx > 0 && (p as number) - (arr[idx - 1] as number) > 1) {
+                        acc.push("...");
+                      }
+                      acc.push(p);
+                      return acc;
+                    }, [])
+                    .map((pageItem, index) => {
+                      if (pageItem === "...") {
+                        return (
+                          <span
+                            key={`ellipsis-${index}`}
+                            className="size-8 flex items-center justify-center text-xs text-[#708090]"
+                          >
+                            ...
+                          </span>
+                        );
+                      }
+                      const isCurrent = currentPage === pageItem;
+                      return (
+                        <Button
+                          key={`page-${pageItem}`}
+                          variant={isCurrent ? "primary" : "ghost"}
+                          size="sm"
+                          onClick={() => setCurrentPage(Number(pageItem))}
+                          disabled={isLoading}
+                          className={cn(
+                            "size-8 p-0 text-xs font-semibold rounded-lg transition-all",
+                            isCurrent
+                              ? "bg-[#1CA7A6] hover:bg-[#1CA7A6]/90 text-white shadow-xs"
+                              : "text-[#708090] hover:text-[#1F2A44] hover:bg-slate-100",
+                          )}
+                        >
+                          {pageItem}
+                        </Button>
+                      );
+                    })}
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                  }
+                  disabled={currentPage >= totalPages || isLoading}
+                  className="h-8 px-2.5 rounded-lg border-slate-200 text-xs font-medium text-[#1F2A44] hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <span className="hidden sm:inline mr-1">Next</span>
+                  <ChevronRight className="size-4" />
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

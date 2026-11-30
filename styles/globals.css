@@ -120,6 +120,8 @@
 @layer base {
 
   body {
+    margin: 0;
+    padding: 0;
     scrollbar-width: none !important; /* Firefox - force override */
   }
   body::-webkit-scrollbar {

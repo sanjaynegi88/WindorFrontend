@@ -208,7 +208,7 @@ export function Navbar() {
     activeFor?: string[];
     submenu?: { name: string; href: string }[];
   }[] => {
-    const landingUrl = process.env.NEXT_PUBLIC_LANDING_PAGE_URL || "#";
+    const landingUrl = "/home";
 
     if (!isLoggedIn || !user)
       return [
@@ -440,11 +440,11 @@ export function Navbar() {
       items: [
         { name: "Admin Logs", href: "/admin/admin-logs", icon: History },
         { name: "Import Data", href: "/admin/import-data", icon: FileDownIcon },
-        // {
-        //   name: "Marketing Content",
-        //   href: "/admin/marketing-content",
-        //   icon: FileText,
-        // },
+        {
+          name: "Marketing Content",
+          href: "/admin/marketing-content",
+          icon: FileText,
+        },
       ],
     },
   ];
@@ -459,10 +459,7 @@ export function Navbar() {
       <div className="max-w-[1170px] flex h-[118px] items-center justify-between mx-auto relative px-4">
         {/* Logo */}
         <div className="flex items-center">
-          <Link
-            href={process.env.NEXT_PUBLIC_LANDING_PAGE_URL || "/#"}
-            className="flex items-center"
-          >
+          <Link href={"/home"} className="flex items-center">
             <div className="relative h-[85px] w-[93px]">
               <Image
                 src="/assets/logo.png"

@@ -50,7 +50,6 @@ export const RBAC_CONFIG: RouteConfig[] = [
     { path: '/admin/companies', allowedRoles: ['admin'] },
     { path: '/admin/states', allowedRoles: ['admin'] },
     { path: '/admin/roles', allowedRoles: ['admin'] },
-    { path: '/admin/components', allowedRoles: ['admin'] },
     { path: '/admin/property-types', allowedRoles: ['admin'] }
 ];
 
@@ -77,6 +76,10 @@ export const publicRoutes = [
     '/manufacturers',
     '/property-search',
     '/permit-review',
+    '/privacy-policy',
+    '/terms',
+    '/assets',
+    '/images',
     '/login',
     '/register',
     '/forgot-password',

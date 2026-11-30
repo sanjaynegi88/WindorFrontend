@@ -29,6 +29,15 @@ const nextConfig = {
     proxyClientMaxBodySize: "20mb",
   },
   output: 'standalone',
+  async redirects() {
+    return [
+      {
+        source: '/plan',
+        destination: '/plans',
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default withSerwist(nextConfig);

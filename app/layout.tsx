@@ -49,7 +49,7 @@ export default async function RootLayout({
     <html className="h-full" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body
         className={cn(
-          'antialiased flex flex-col min-h-screen text-base text-foreground ',
+          'antialiased flex flex-col min-h-screen text-base text-foreground m-0 p-0',
           inter.variable,
           asap.variable,
           inter.className,

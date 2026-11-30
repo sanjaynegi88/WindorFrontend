@@ -130,7 +130,6 @@ export const ReportsView = ({
     useState(false);
   const hasLimitAccess = Boolean(reportUsage && reportUsage.remaining > 0);
 
-  // Check if all contractor projects are purchased individually
   const areAllContractorsPurchasedIndividually = useMemo(() => {
     if (contractorProjects.length === 0) return false;
     return contractorProjects.every(
@@ -139,11 +138,9 @@ export const ReportsView = ({
     );
   }, [contractorProjects]);
 
-  // Combined flag for all contractor projects purchased (bulk purchase or individually)
   const isAllContractorsEffectivelyPurchased =
     allContractorPurchased || areAllContractorsPurchasedIndividually;
 
-  // Check if all homeowner projects are purchased individually
   const areAllHomeownersPurchasedIndividually = useMemo(() => {
     if (homeownerProjects.length === 0) return false;
     return homeownerProjects.every(
@@ -152,9 +149,6 @@ export const ReportsView = ({
     );
   }, [homeownerProjects]);
 
-  // Check if every project on this property is purchased:
-  // - Contractor projects: either allContractorPurchased OR all individually purchased (or no contractor projects exist)
-  // - Homeowner projects: all individually purchased (or no homeowner projects exist)
   const areAllPropertyProjectsPurchased = useMemo(() => {
     const hasContractorProjects = contractorProjects.length > 0;
     const hasHomeownerProjects = homeownerProjects.length > 0;
@@ -364,8 +358,6 @@ export const ReportsView = ({
           : `property-report-${propertyId}.pdf`,
       );
       toast.success("Report downloaded successfully");
-
-
     } catch (err: any) {
       toast.error(err.message || "Failed to download report");
     } finally {
@@ -378,8 +370,7 @@ export const ReportsView = ({
 
   const hasReportApi = !!componentsData?.has_report || totalProjectsCount > 0;
 
-  const isFullReportAccessible =
-    purchased || areAllPropertyProjectsPurchased;
+  const isFullReportAccessible = purchased || areAllPropertyProjectsPurchased;
 
   const showGenerateOption =
     hasReportApi &&
@@ -390,15 +381,14 @@ export const ReportsView = ({
       (role === "contractor" && (isFullReportAccessible || hasLimitAccess)) ||
       (role === "manufacturer" && (isFullReportAccessible || hasLimitAccess)) ||
       (role === "realtor" && (isFullReportAccessible || hasLimitAccess)) ||
-      (role === "insurance_company" && (isFullReportAccessible || hasLimitAccess)));
+      (role === "insurance_company" &&
+        (isFullReportAccessible || hasLimitAccess)));
 
   const showBuyOption =
     hasReportApi &&
     totalProjectsCount > 0 &&
     !isFullReportAccessible &&
-    ((role === "property_owner" &&
-      !isOwnerOfProperty &&
-      !hasLimitAccess) ||
+    ((role === "property_owner" && !isOwnerOfProperty && !hasLimitAccess) ||
       (role === "contractor" && !hasLimitAccess) ||
       (role === "manufacturer" && !hasLimitAccess) ||
       (role === "realtor" && !hasLimitAccess) ||
@@ -443,7 +433,7 @@ export const ReportsView = ({
         window.location.href = checkoutUrl;
       } else {
         setPurchased(true);
-  
+
         await downloadReport();
       }
     } catch (err: any) {
@@ -1045,7 +1035,8 @@ export const ReportsView = ({
                             className="h-8 px-3 rounded-lg bg-[#1F2A44] hover:bg-[#1F2A44]/90 text-white font-bold text-[10px] uppercase tracking-widest gap-1.5 shadow-none"
                           >
                             <ShoppingCart className="size-3" />
-                            Buy Report{projectPrice != null ? ` ($${projectPrice})` : ""}
+                            Buy Report
+                            {projectPrice != null ? ` ($${projectPrice})` : ""}
                           </Button>
                         )}
                       </div>
@@ -1068,7 +1059,9 @@ export const ReportsView = ({
                     const proj = contractorProjects.find(
                       (p) => String(p.id ?? p.project_id ?? p._id) === id,
                     );
-                    return total + Number(proj?.project_price ?? proj?.price ?? 0);
+                    return (
+                      total + Number(proj?.project_price ?? proj?.price ?? 0)
+                    );
                   }, 0);
                   confirmPurchase(
                     () => handlePurchaseMultipleProjects(selectedContractors),
@@ -1089,7 +1082,9 @@ export const ReportsView = ({
                   const proj = contractorProjects.find(
                     (p) => String(p.id ?? p.project_id ?? p._id) === id,
                   );
-                  return total + Number(proj?.project_price ?? proj?.price ?? 0);
+                  return (
+                    total + Number(proj?.project_price ?? proj?.price ?? 0)
+                  );
                 }, 0)}
                 )
               </Button>
@@ -1261,7 +1256,8 @@ export const ReportsView = ({
                             className="h-8 px-3 rounded-lg bg-[#1F2A44] hover:bg-[#1F2A44]/90 text-white font-bold text-[10px] uppercase tracking-widest gap-1.5 shadow-none"
                           >
                             <ShoppingCart className="size-3" />
-                            Buy Report{projectPrice != null ? ` ($${projectPrice})` : ""}
+                            Buy Report
+                            {projectPrice != null ? ` ($${projectPrice})` : ""}
                           </Button>
                         )}
                       </div>
@@ -1284,7 +1280,9 @@ export const ReportsView = ({
                     const proj = homeownerProjects.find(
                       (p) => String(p.id ?? p.project_id ?? p._id) === id,
                     );
-                    return total + Number(proj?.project_price ?? proj?.price ?? 0);
+                    return (
+                      total + Number(proj?.project_price ?? proj?.price ?? 0)
+                    );
                   }, 0);
                   confirmPurchase(
                     () => handlePurchaseMultipleProjects(selectedHomeowners),
@@ -1305,7 +1303,9 @@ export const ReportsView = ({
                   const proj = homeownerProjects.find(
                     (p) => String(p.id ?? p.project_id ?? p._id) === id,
                   );
-                  return total + Number(proj?.project_price ?? proj?.price ?? 0);
+                  return (
+                    total + Number(proj?.project_price ?? proj?.price ?? 0)
+                  );
                 }, 0)}
                 )
               </Button>
