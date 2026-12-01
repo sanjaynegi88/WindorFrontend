@@ -343,11 +343,22 @@ export default function MarketingContentAdminPage() {
     const parentParam = currentPage?.parentSlug;
 
     const sections = pageDataMap[selectedPageId] || {};
-    const res = await saveCmsPage({
+    const payload = {
       page_slug: selectedPageId,
       parent: parentParam,
       sections,
+    };
+
+    console.log("[MarketingContent] Saving CMS page:", {
+      selectedPageId,
+      selectedPage,
+      currentPage,
+      parentParam,
+      payload,
     });
+
+    const res = await saveCmsPage(payload);
+    console.log("[MarketingContent] saveCmsPage response:", res);
 
     setIsSaving(false);
 
