@@ -247,6 +247,11 @@ export function MobileTabs() {
         href: "/admin/styles",
         icon: Shapes,
       });
+      options.push({
+        name: "Marketing Content",
+        href: "/admin/marketing-content",
+        icon: FileText,
+      });
     }
 
     return options;
