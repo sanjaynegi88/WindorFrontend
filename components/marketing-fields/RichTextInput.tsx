@@ -27,6 +27,7 @@ export interface RichTextInputProps {
   onChange: (val: string) => void;
   placeholder?: string;
   className?: string;
+  autoFocus?: boolean;
 }
 
 export function cleanRichTextInput(html: string): string {
@@ -39,6 +40,7 @@ export function RichTextInput({
   onChange,
   placeholder = "Enter text...",
   className,
+  autoFocus = false,
 }: RichTextInputProps) {
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [mode, setMode] = useState<"visual" | "html">("visual");
@@ -81,6 +83,13 @@ export function RichTextInput({
       );
     }
   }, [value, mode]);
+
+  // Focus and scroll into view when autoFocus is triggered (e.g. newly added point)
+  useEffect(() => {
+    if (!autoFocus || mode !== "visual" || !editorRef.current) return;
+    editorRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    editorRef.current.focus({ preventScroll: true });
+  }, [autoFocus, mode]);
 
   // Close color picker on outside click
   useEffect(() => {

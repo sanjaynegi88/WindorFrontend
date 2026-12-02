@@ -41,6 +41,7 @@ export interface SectionPayload {
 }
 
 export interface DynamicSectionEditorProps {
+  pageId?: string;
   sectionKey: string;
   sectionData: SectionPayload;
   onChange: (updatedData: SectionPayload) => void;
@@ -48,6 +49,7 @@ export interface DynamicSectionEditorProps {
 }
 
 export function DynamicSectionEditor({
+  pageId,
   sectionKey,
   sectionData,
   onChange,
@@ -85,6 +87,7 @@ export function DynamicSectionEditor({
         {nestedKeys.map((subKey) => (
           <DynamicSectionEditor
             key={subKey}
+            pageId={pageId}
             sectionKey={subKey}
             sectionData={sectionData[subKey]}
             parentPath={currentPath}
@@ -454,6 +457,7 @@ export function DynamicSectionEditor({
         <TitleWithPointsField
           sectionName={`${currentPath} Section`}
           value={sectionData}
+          showSubtitleAndDescription={pageId === "services"}
           onChange={(val) => onChange({ ...sectionData, ...val })}
         />
         {renderNestedEditors()}

@@ -343,22 +343,11 @@ export default function MarketingContentAdminPage() {
     const parentParam = currentPage?.parentSlug;
 
     const sections = pageDataMap[selectedPageId] || {};
-    const payload = {
+    const res = await saveCmsPage({
       page_slug: selectedPageId,
       parent: parentParam,
       sections,
-    };
-
-    console.log("[MarketingContent] Saving CMS page:", {
-      selectedPageId,
-      selectedPage,
-      currentPage,
-      parentParam,
-      payload,
     });
-
-    const res = await saveCmsPage(payload);
-    console.log("[MarketingContent] saveCmsPage response:", res);
 
     setIsSaving(false);
 
@@ -737,6 +726,7 @@ export default function MarketingContentAdminPage() {
                   ([sectionKey, sectionPayload]) => (
                     <DynamicSectionEditor
                       key={`${selectedPageId}-${sectionKey}`}
+                      pageId={selectedPageId}
                       sectionKey={sectionKey}
                       sectionData={sectionPayload}
                       onChange={(updatedData) =>

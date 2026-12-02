@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { RichTextInput } from "./RichTextInput";
 import { RichTextArea } from "./RichTextArea";
 import { CheckSquare, Plus, Trash2, ChevronUp, ChevronDown, ListOrdered, FileText, AlignLeft, Info } from "lucide-react";
@@ -19,21 +19,35 @@ export interface TitleWithPointsFieldProps {
   value: TitleWithPointsData;
   onChange: (val: TitleWithPointsData) => void;
   sectionName?: string;
+  showSubtitleAndDescription?: boolean;
 }
 
 export function TitleWithPointsField({
   value,
   onChange,
   sectionName = "Title with Bullet Points Section",
+  showSubtitleAndDescription = true,
 }: TitleWithPointsFieldProps) {
   const points = value.points || [];
+  const [pendingFocusIndex, setPendingFocusIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (pendingFocusIndex !== null && points.length > pendingFocusIndex) {
+      const id = requestAnimationFrame(() => {
+        setPendingFocusIndex(null);
+      });
+      return () => cancelAnimationFrame(id);
+    }
+  }, [pendingFocusIndex, points.length]);
 
   const handleFieldChange = (field: keyof TitleWithPointsData, val: any) => {
     onChange({ ...value, [field]: val });
   };
 
   const handleAddPoint = () => {
+    const nextIndex = points.length;
     const updated = [...points, ""];
+    setPendingFocusIndex(nextIndex);
     onChange({ ...value, points: updated });
   };
 
@@ -75,7 +89,9 @@ export function TitleWithPointsField({
                 Type: TITLE_WITH_POINTS
               </span>
               <span className="text-xs text-slate-400">
-                • Heading, Subtitle, Description, List Points &amp; Footer
+                {showSubtitleAndDescription
+                  ? "• Heading, Subtitle, Description, List Points & Footer"
+                  : "• Heading, List Points & Footer"}
               </span>
             </div>
           </div>
@@ -95,11 +111,11 @@ export function TitleWithPointsField({
         <div className="flex items-center gap-2 pb-2 border-b border-slate-200/60">
           <FileText className="w-4 h-4 text-teal-600" />
           <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-            1. Section Header &amp; Subtitle
+            {showSubtitleAndDescription ? "1. Section Header & Subtitle" : "1. Section Header"}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className={`grid grid-cols-1 ${showSubtitleAndDescription ? "md:grid-cols-2" : ""} gap-4`}>
           <RichTextInput
             label="Section Main Title / Heading"
             placeholder="e.g. VERIFICATION SERVICES or WHAT WE DO"
@@ -107,40 +123,44 @@ export function TitleWithPointsField({
             onChange={(val) => handleFieldChange("title", val)}
           />
 
-          <RichTextInput
-            label="Subtitle / Tagline (Optional)"
-            placeholder="e.g. Know the Work Was Done Right Without Guesswork"
-            value={value.subtitle || ""}
-            onChange={(val) => handleFieldChange("subtitle", val)}
+          {showSubtitleAndDescription && (
+            <RichTextInput
+              label="Subtitle / Tagline (Optional)"
+              placeholder="e.g. Know the Work Was Done Right Without Guesswork"
+              value={value.subtitle || ""}
+              onChange={(val) => handleFieldChange("subtitle", val)}
+            />
+          )}
+        </div>
+      </div>
+
+      {/* 2. Overview / Description Text Block (Services page only) */}
+      {showSubtitleAndDescription && (
+        <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-3">
+          <div className="flex items-center gap-2 pb-1 border-b border-slate-200/60">
+            <AlignLeft className="w-4 h-4 text-indigo-600" />
+            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              2. Overview / Description Paragraph (Optional)
+            </span>
+          </div>
+
+          <RichTextArea
+            label="Detailed Description Text"
+            placeholder="e.g. Windor's verification services provide objective, photo-backed confirmation..."
+            value={value.description || ""}
+            onChange={(val) => handleFieldChange("description", val)}
+            minHeight="80px"
           />
         </div>
-      </div>
+      )}
 
-      {/* 2. Overview / Description Text Block */}
-      <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-3">
-        <div className="flex items-center gap-2 pb-1 border-b border-slate-200/60">
-          <AlignLeft className="w-4 h-4 text-indigo-600" />
-          <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-            2. Overview / Description Paragraph (Optional)
-          </span>
-        </div>
-
-        <RichTextArea
-          label="Detailed Description Text"
-          placeholder="e.g. Windor's verification services provide objective, photo-backed confirmation..."
-          value={value.description || ""}
-          onChange={(val) => handleFieldChange("description", val)}
-          minHeight="80px"
-        />
-      </div>
-
-      {/* 3. Bullet Points List Block */}
+      {/* Bullet Points List Block */}
       <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
           <div className="flex items-center gap-2">
             <ListOrdered className="w-4 h-4 text-emerald-600" />
             <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              3. Unordered List &amp; Header ({points.length} Points)
+              {showSubtitleAndDescription ? "3." : "2."} Unordered List &amp; Header ({points.length} Points)
             </span>
           </div>
 
@@ -184,6 +204,7 @@ export function TitleWithPointsField({
                     label={`Point #${idx + 1}`}
                     placeholder={`Enter point #${idx + 1} text...`}
                     value={pointText}
+                    autoFocus={pendingFocusIndex === idx}
                     onChange={(val) => handleUpdatePoint(idx, val)}
                   />
                 </div>
@@ -228,7 +249,7 @@ export function TitleWithPointsField({
         <div className="flex items-center gap-2 pb-1 border-b border-slate-200/60">
           <Info className="w-4 h-4 text-amber-600" />
           <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-            4. Footer Callout / Closing Note (Optional)
+            {showSubtitleAndDescription ? "4." : "3."} Footer Callout / Closing Note (Optional)
           </span>
         </div>
 

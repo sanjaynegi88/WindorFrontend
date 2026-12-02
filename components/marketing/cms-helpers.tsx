@@ -91,8 +91,8 @@ export function CmsParagraphs({
           key={idx}
           className={
             idx === 0
-              ? firstClassName ?? className
-              : restClassName ?? className
+              ? (firstClassName ?? className)
+              : (restClassName ?? className)
           }
         >
           {p}
@@ -168,17 +168,19 @@ interface CmsUnavailableStateProps {
  */
 export function CmsUnavailableState({ pageName }: CmsUnavailableStateProps) {
   return (
-    <main className="py-20 px-4">
+    <main className="pt-40 pb-20 px-4">
       <div className="max-w-xl mx-auto bg-white border border-slate-200 rounded-2xl p-8 text-center shadow-xs space-y-4">
         <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
           <AlertTriangle className="w-6 h-6" />
         </div>
         <h1 className="text-xl font-bold text-[#1f2a44]">
-          {pageName ? `${pageName} — Content Unavailable` : "Content Unavailable"}
+          {pageName
+            ? `${pageName} — Content Unavailable`
+            : "Content Unavailable"}
         </h1>
         <p className="text-sm text-slate-600 leading-relaxed">
-          We couldn&apos;t load this page&apos;s content from the CMS API right
-          now. Please refresh the page or try again shortly.
+          We couldn&apos;t load this page&apos;s content right now. Please
+          refresh the page or try again shortly.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
           <button
